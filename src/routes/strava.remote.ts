@@ -3,16 +3,19 @@ import { STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET } from '$env/static/private';
 import { auth } from '$lib/server/auth';
 import { error } from '@sveltejs/kit';
 import { Strava } from 'strava';
+import { getUser } from './auth.remote';
 
 export const getWorkouts = query(async () => {
-	const { locals, request } = getRequestEvent();
+	const { request } = getRequestEvent();
 
-	if (!locals.user) return error(401, 'Not signed in');
+	const user = await getUser();
+
+	if (!user) return error(401, 'Not signed in');
 
 	const { refreshToken } = await auth.api.refreshToken({
 		body: {
 			providerId: 'strava',
-			userId: locals.user.id
+			userId: user.id
 		},
 		headers: request.headers
 	});
